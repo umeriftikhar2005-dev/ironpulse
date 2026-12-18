@@ -1,0 +1,23 @@
+{
+  "name": "ironpulse",
+  "version": "1.0.0",
+  "private": true,
+  "description": "IronPulse – AI-Powered Fitness & Health Coach (MERN stack)",
+  "scripts": {
+    "server": "node --watch backend/server.js",
+    "start": "node backend/server.js",
+    "client": "npm run dev --prefix frontend",
+    "build": "npm install --prefix frontend && npm run build --prefix frontend"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.9.0"
+  }
+}
