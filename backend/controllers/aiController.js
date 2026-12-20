@@ -90,7 +90,7 @@ async function generateWorkoutPlan(req, res) {
       { role: 'system', content: 'You are an experienced strength and conditioning coach. ' + SAFETY_RULES },
       { role: 'user', content: prompt },
     ],
-    { json: true, maxTokens: 2500 }
+    { json: true, maxTokens: 5000 }
   );
 
   if (!Array.isArray(result.days) || result.days.length === 0) {
@@ -154,7 +154,7 @@ async function generateDietPlan(req, res) {
       { role: 'system', content: 'You are a sports nutrition coach who writes practical, affordable meal plans. ' + SAFETY_RULES },
       { role: 'user', content: prompt },
     ],
-    { json: true, maxTokens: 2000 }
+    { json: true, maxTokens: 4000 }
   );
 
   if (!Array.isArray(result.meals) || result.meals.length === 0) {

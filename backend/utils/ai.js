@@ -5,7 +5,7 @@
 const BASE_URL = process.env.OPENAI_BASE_URL || 'https://api.openai.com/v1';
 const MODEL = process.env.OPENAI_MODEL || 'gpt-4o-mini';
 
-async function askAI(messages, { json = false, maxTokens = 900 } = {}) {
+async function askAI(messages, { json = false, maxTokens = 900, retries = 1 } = {}) {
   if (!process.env.OPENAI_API_KEY) {
     const err = new Error('The AI coach is not configured yet. Add OPENAI_API_KEY to the server environment variables.');
     err.status = 503;
@@ -19,6 +19,9 @@ async function askAI(messages, { json = false, maxTokens = 900 } = {}) {
     temperature: 0.6,
   };
   if (json) body.response_format = { type: 'json_object' };
+  // gpt-oss models "think" before answering, and that thinking also uses up max_tokens.
+  // Low effort leaves enough tokens for the real answer.
+  if (MODEL.includes('gpt-oss')) body.reasoning_effort = 'low';
 
   const response = await fetch(`${BASE_URL}/chat/completions`, {
     method: 'POST',
@@ -31,6 +34,14 @@ async function askAI(messages, { json = false, maxTokens = 900 } = {}) {
 
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
+    // Groq sends this code when the model's JSON was cut off or broken: try once more
+    if (data.error && data.error.code === 'json_validate_failed') {
+      console.error('AI JSON failed. failed_generation:', data.error.failed_generation);
+      if (retries > 0) return askAI(messages, { json, maxTokens, retries: retries - 1 });
+      const err = new Error('The AI could not finish the plan, please try again');
+      err.status = 502;
+      throw err;
+    }
     const err = new Error((data.error && data.error.message) || 'The AI service returned an error');
     err.status = 502;
     throw err;
